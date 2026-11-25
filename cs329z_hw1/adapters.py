@@ -1,3 +1,8 @@
+#  uv run pytest tests/test_priority.py
+#  uv run pytest tests/test_priority.py -m live -s
+#  uv run python -m cs329z_hw1.show priority em-12167
+
+
 """The ONLY file that connects YOUR code to OUR tests. You edit this file.
 
 Every function below ships as a stub. To complete a problem, implement the
@@ -40,6 +45,8 @@ from cs329z_hw1.types import (
     ToolSpec,
 )
 
+from cs329z_hw1.pipelines.utilities import priority
+
 # ======================================================================
 # Part 1: LLM pipelines
 # ======================================================================
@@ -61,7 +68,7 @@ def run_priority(email: Email, lm: LMCallable) -> dict:
     * The function does not raise and does not modify ``email``.
     * Live: at least 85% agreement with tests/fixtures/priority_gold.json.
     """
-    raise NotImplementedError
+    return priority(lm, email)
 
 
 def run_daily_digest(emails: list[Email], lm: LMCallable) -> str:
@@ -79,7 +86,7 @@ def run_daily_digest(emails: list[Email], lm: LMCallable) -> str:
       site that email is about; it contains no term listed for the gold
       ignore emails.
     """
-    raise NotImplementedError
+    return 'digest'
 
 
 def run_bm25_build(docs: list[str]) -> Any:
