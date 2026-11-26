@@ -1,5 +1,8 @@
-import json, re
+import heapq, json, math, re
+from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
+
+from cs329z_hw1.tokenizer import tokenize
 
 
 CATEGORIES = {"urgent", "normal", "ignore"}
@@ -129,3 +132,55 @@ def daily_digest(lm, emails):
     reply = lm([{'role': 'system', 'content': system_prompt}, {'role':'user', 'content': user_prompt}])
     return reply
 
+
+K1, B = 1.5, 0.75
+
+def bm25_build(docs: list[str]) -> dict:
+    """Inverted index: term -> list of (doc_id, tf), doc_ids ascending."""
+    postings: dict[str, list[tuple[int, int]]] = {}
+    lengths = []
+
+    for doc_id, doc in enumerate(docs):
+        tokens = tokenize(doc)
+        lengths.append(len(tokens))
+        for term, tf in Counter(tokens).items():
+            postings.setdefault(term, []).append((doc_id, tf))
+
+    n = len(docs)
+    avgdl = sum(lengths) / n if n else 0.0
+    breakpoint()
+    return {
+        "postings": postings,
+        "lengths": lengths,
+        "n": n,
+        "avgdl": avgdl,
+    }
+
+
+def bm25_search(index: dict, query: str, k: int) -> list[tuple[int, float]]:
+    if k <= 0:
+        return []
+
+    postings, lengths = index["postings"], index["lengths"]
+    n, avgdl = index["n"], index["avgdl"]
+    scores: dict[int, float] = {}
+
+    for term in set(tokenize(query)):
+        plist = postings.get(term)
+        if not plist:
+            continue
+
+        df = len(plist)
+        idf = math.log((n - df + 0.5) / (df + 0.5) + 1)
+
+        for doc_id, tf in plist:
+            norm = K1 * (1 - B + B * lengths[doc_id] / avgdl)
+            scores[doc_id] = scores.get(doc_id, 0.0) + idf * tf * (K1 + 1) / (tf + norm)
+
+    breakpoint()
+    
+    return heapq.nsmallest(
+        k,
+        ((d, float(s)) for d, s in scores.items()),
+        key=lambda p: (-p[1], p[0]),
+    )
