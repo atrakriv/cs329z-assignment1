@@ -1,0 +1,11 @@
+Classify the email below. The date matters: judge deadlines relative to it.
+
+To: $to
+From: $sender
+Date: $date
+Body:
+<email_body>
+$body
+</email_body>
+
+Respond with only a JSON object: {"category": "urgent|normal|ignore", "reason": "<one sentence>"}

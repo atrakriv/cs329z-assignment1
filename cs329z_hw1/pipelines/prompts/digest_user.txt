@@ -1,0 +1,9 @@
+Write today's morning digest ($date) from the items below.
+
+Reminder: at most 250 words, and every URGENT item must name its company, project, or site exactly as written.
+
+Items (already ordered by urgency):
+
+$items
+
+Digest:

@@ -1,0 +1,8 @@
+Question: $question
+
+Retrieved emails:
+
+$context
+
+$rule
+Reply with only the JSON object.

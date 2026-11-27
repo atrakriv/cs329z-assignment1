@@ -45,7 +45,9 @@ from cs329z_hw1.types import (
     ToolSpec,
 )
 
-from cs329z_hw1.pipelines.utilities import priority
+from cs329z_hw1.pipelines.tasks import priority, daily_digest
+from cs329z_hw1.pipelines.retrieval import bm25_build, bm25_search
+from cs329z_hw1.pipelines.agents import email_qa
 
 # ======================================================================
 # Part 1: LLM pipelines
@@ -86,7 +88,7 @@ def run_daily_digest(emails: list[Email], lm: LMCallable) -> str:
       site that email is about; it contains no term listed for the gold
       ignore emails.
     """
-    return 'digest'
+    return daily_digest(lm, emails)
 
 
 def run_bm25_build(docs: list[str]) -> Any:
@@ -99,7 +101,7 @@ def run_bm25_build(docs: list[str]) -> Any:
     back to ``run_bm25_search``. The index over the archive must build in
     under 15 seconds.
     """
-    raise NotImplementedError
+    return bm25_build(docs)
 
 
 def run_bm25_search(index: Any, query: str, k: int) -> list[tuple[int, float]]:
@@ -120,7 +122,7 @@ def run_bm25_search(index: Any, query: str, k: int) -> list[tuple[int, float]]:
       query on average over the archive, and 2 ms for a term that occurs in
       3 of 200,000 documents.
     """
-    raise NotImplementedError
+    return bm25_search(index, query, k)
 
 
 def run_email_qa(
@@ -146,7 +148,7 @@ def run_email_qa(
       contain an accepted answer, and the ``support`` of every correct
       answer includes at least one gold email.
     """
-    raise NotImplementedError
+    return email_qa(question, search, lm)
 
 
 # ======================================================================
